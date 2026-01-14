@@ -44,7 +44,7 @@ public class UpdateEmployeeHandler : IRequestHandler<UpdateEmployeeCommand, bool
             if (employee is null)
             {
                 _metrics.RecordEmployeeOperation("update", "failed_not_found", 0);
-                throw new Domain.Exceptions.DomainException("Funcionário não encontrado.");
+                throw new Domain.Exceptions.DomainException("Employee not found.");
             }
 
             // Check if email is being changed and if it's already in use by another employee
@@ -54,7 +54,7 @@ public class UpdateEmployeeHandler : IRequestHandler<UpdateEmployeeCommand, bool
                 if (existingEmployee != null && existingEmployee.Id != request.Id)
                 {
                     _metrics.RecordEmployeeOperation("update", "failed_email_exists", stopwatch.Elapsed.TotalSeconds);
-                    throw new Domain.Exceptions.DomainException("Já existe outro funcionário cadastrado com este e-mail.");
+                    throw new Domain.Exceptions.DomainException("Another employee with this email already exists.");
                 }
             }
 

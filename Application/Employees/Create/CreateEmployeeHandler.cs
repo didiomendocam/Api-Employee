@@ -47,7 +47,7 @@ public class CreateEmployeeHandler : IRequestHandler<CreateEmployeeCommand, Guid
             if (existingEmployee != null)
             {
                 _metrics.RecordEmployeeOperation("create", "failed_email_exists", 0);
-                throw new Domain.Exceptions.DomainException("Já existe um funcionário cadastrado com este e-mail.");
+                throw new Domain.Exceptions.DomainException("An employee with this email already exists.");
             }
 
             // Hash password

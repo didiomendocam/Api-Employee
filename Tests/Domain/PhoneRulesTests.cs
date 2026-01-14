@@ -25,7 +25,7 @@ public class PhoneRulesTests
 
         // Act & Assert
         var exception = Assert.Throws<DomainException>(() => PhoneRules.ValidateNumber(shortNumber));
-        Assert.Contains("mínimo 8 dígitos", exception.Message);
+        Assert.Contains("at least 8 digits", exception.Message);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public class PhoneRulesTests
 
         // Act & Assert
         var exception = Assert.Throws<DomainException>(() => PhoneRules.ValidateNumber(longNumber));
-        Assert.Contains("máximo 20 caracteres", exception.Message);
+        Assert.Contains("at most 20 characters", exception.Message);
     }
 
     [Fact]

@@ -84,7 +84,7 @@ public class EmployeesController : ControllerBase
         );
 
         if (employee is null)
-            return NotFound(new { message = "Funcionário não encontrado." });
+            return NotFound(new { message = "Employee not found." });
 
         return Ok(employee);
     }
@@ -109,7 +109,7 @@ public class EmployeesController : ControllerBase
         var success = await _mediator.Send(command, cancellationToken);
 
         if (!success)
-            return NotFound(new { message = "Funcionário não encontrado." });
+            return NotFound(new { message = "Employee not found." });
 
         return NoContent();
     }
@@ -134,7 +134,7 @@ public class EmployeesController : ControllerBase
         );
 
         if (!success)
-            return NotFound(new { message = "Funcionário não encontrado." });
+            return NotFound(new { message = "Employee not found." });
 
         return NoContent();
     }

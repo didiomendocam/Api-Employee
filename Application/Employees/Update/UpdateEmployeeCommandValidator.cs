@@ -10,41 +10,41 @@ public class UpdateEmployeeCommandValidator : AbstractValidator<UpdateEmployeeCo
     public UpdateEmployeeCommandValidator()
     {
         RuleFor(x => x.Id)
-            .NotEmpty().WithMessage("O ID do funcionário é obrigatório.");
+            .NotEmpty().WithMessage("Employee ID is required.");
 
         RuleFor(x => x.FirstName)
-            .NotEmpty().WithMessage("O primeiro nome é obrigatório.")
-            .MinimumLength(2).WithMessage("O primeiro nome deve ter no mínimo 2 caracteres.")
-            .MaximumLength(50).WithMessage("O primeiro nome deve ter no máximo 50 caracteres.");
+            .NotEmpty().WithMessage("First name is required.")
+            .MinimumLength(2).WithMessage("First name must have at least 2 characters.")
+            .MaximumLength(50).WithMessage("First name must have at most 50 characters.");
 
         RuleFor(x => x.LastName)
-            .NotEmpty().WithMessage("O sobrenome é obrigatório.")
-            .MinimumLength(2).WithMessage("O sobrenome deve ter no mínimo 2 caracteres.")
-            .MaximumLength(50).WithMessage("O sobrenome deve ter no máximo 50 caracteres.");
+            .NotEmpty().WithMessage("Last name is required.")
+            .MinimumLength(2).WithMessage("Last name must have at least 2 characters.")
+            .MaximumLength(50).WithMessage("Last name must have at most 50 characters.");
 
         RuleFor(x => x.Email)
-            .NotEmpty().WithMessage("O e-mail é obrigatório.")
-            .EmailAddress().WithMessage("O e-mail fornecido não é válido.")
-            .MaximumLength(255).WithMessage("O e-mail deve ter no máximo 255 caracteres.");
+            .NotEmpty().WithMessage("Email is required.")
+            .EmailAddress().WithMessage("The provided email is not valid.")
+            .MaximumLength(255).WithMessage("Email must have at most 255 characters.");
 
         RuleFor(x => x.Document)
-            .NotEmpty().WithMessage("O documento é obrigatório.")
-            .Must(BeValidDocument).WithMessage("O documento deve ter 11 dígitos (CPF) ou 14 dígitos (CNPJ).");
+            .NotEmpty().WithMessage("Document is required.")
+            .Must(BeValidDocument).WithMessage("Document must have 11 digits (CPF) or 14 digits (CNPJ).");
 
         RuleFor(x => x.BirthDate)
-            .NotEmpty().WithMessage("A data de nascimento é obrigatória.")
-            .LessThan(DateTime.UtcNow).WithMessage("A data de nascimento não pode ser no futuro.")
-            .Must(BeValidAge).WithMessage("O funcionário deve ter no mínimo 18 anos de idade.");
+            .NotEmpty().WithMessage("Birth date is required.")
+            .LessThan(DateTime.UtcNow).WithMessage("Birth date cannot be in the future.")
+            .Must(BeValidAge).WithMessage("Employee must be at least 18 years old.");
 
         RuleFor(x => x.Phones)
             .Must(phones => phones == null || phones.Count <= 2)
-            .WithMessage("Um funcionário pode ter no máximo 2 telefones.");
+            .WithMessage("An employee can have at most 2 phones.");
 
         When(x => x.Phones != null, () =>
         {
             RuleForEach(x => x.Phones)
-                .NotEmpty().WithMessage("O número do telefone não pode ser vazio.")
-                .MaximumLength(20).WithMessage("O número do telefone deve ter no máximo 20 caracteres.");
+                .NotEmpty().WithMessage("Phone number cannot be empty.")
+                .MaximumLength(20).WithMessage("Phone number must have at most 20 characters.");
         });
     }
 

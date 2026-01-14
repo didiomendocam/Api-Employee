@@ -62,7 +62,7 @@ public class DeleteEmployeeHandlerTests
             _handler.Handle(command, CancellationToken.None)
         );
 
-        Assert.Contains("não encontrado", exception.Message);
+        Assert.Contains("not found", exception.Message);
         _repositoryMock.Verify(x => x.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

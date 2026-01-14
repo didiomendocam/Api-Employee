@@ -23,7 +23,7 @@ public class EmployeeRulesTests
             EmployeeRules.ValidateRoleHierarchy(currentUserRole, newEmployeeRole)
         );
 
-        Assert.Contains("não tem permissão", exception.Message);
+        Assert.Contains("do not have permission", exception.Message);
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public class EmployeeRulesTests
     {
         // Act & Assert
         var exception = Assert.Throws<DomainException>(() => EmployeeRules.ValidateFirstName("A"));
-        Assert.Contains("mínimo 2 caracteres", exception.Message);
+        Assert.Contains("at least 2 characters", exception.Message);
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public class EmployeeRulesTests
 
         // Act & Assert
         var exception = Assert.Throws<DomainException>(() => EmployeeRules.ValidateFirstName(longName));
-        Assert.Contains("máximo 50 caracteres", exception.Message);
+        Assert.Contains("at most 50 characters", exception.Message);
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public class EmployeeRulesTests
     {
         // Act & Assert
         var exception = Assert.Throws<DomainException>(() => EmployeeRules.ValidateLastName("A"));
-        Assert.Contains("mínimo 2 caracteres", exception.Message);
+        Assert.Contains("at least 2 characters", exception.Message);
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public class EmployeeRulesTests
 
         // Act & Assert
         var exception = Assert.Throws<DomainException>(() => EmployeeRules.ValidateLastName(longName));
-        Assert.Contains("máximo 50 caracteres", exception.Message);
+        Assert.Contains("at most 50 characters", exception.Message);
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public class EmployeeRulesTests
 
         // Act & Assert
         var exception = Assert.Throws<DomainException>(() => EmployeeRules.ValidateBirthDate(futureDate));
-        Assert.Contains("não pode ser no futuro", exception.Message);
+        Assert.Contains("cannot be in the future", exception.Message);
     }
 
     [Fact]
@@ -240,7 +240,7 @@ public class EmployeeRulesTests
 
         // Act & Assert
         var exception = Assert.Throws<DomainException>(() => EmployeeRules.ValidateBirthDate(minorDate));
-        Assert.Contains("mínimo 18 anos", exception.Message);
+        Assert.Contains("at least 18 years", exception.Message);
     }
 
     [Fact]
@@ -251,7 +251,7 @@ public class EmployeeRulesTests
 
         // Act & Assert
         var exception = Assert.Throws<DomainException>(() => EmployeeRules.ValidateBirthDate(oldDate));
-        Assert.Contains("não pode ser anterior a 1900", exception.Message);
+        Assert.Contains("cannot be before 1900", exception.Message);
     }
 
     [Fact]
@@ -284,7 +284,7 @@ public class EmployeeRulesTests
 
         // Act & Assert
         var exception = Assert.Throws<DomainException>(() => EmployeeRules.ValidatePasswordHash(shortHash));
-        Assert.Contains("mínimo 32 caracteres", exception.Message);
+        Assert.Contains("at least 32 characters", exception.Message);
     }
 
     [Fact]

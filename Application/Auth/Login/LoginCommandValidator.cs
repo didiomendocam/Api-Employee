@@ -10,10 +10,10 @@ public class LoginCommandValidator : AbstractValidator<LoginCommand>
     public LoginCommandValidator()
     {
         RuleFor(x => x.Email)
-            .NotEmpty().WithMessage("O e-mail é obrigatório.")
-            .EmailAddress().WithMessage("O e-mail fornecido não é válido.");
+            .NotEmpty().WithMessage("Email is required.")
+            .EmailAddress().WithMessage("The provided email is not valid.");
 
         RuleFor(x => x.Password)
-            .NotEmpty().WithMessage("A senha é obrigatória.");
+            .NotEmpty().WithMessage("Password is required.");
     }
 }

@@ -93,7 +93,7 @@ public class UpdateEmployeeHandlerTests
             _handler.Handle(command, CancellationToken.None)
         );
 
-        Assert.Contains("não encontrado", exception.Message);
+        Assert.Contains("not found", exception.Message);
         _repositoryMock.Verify(x => x.UpdateAsync(It.IsAny<Employee>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -128,7 +128,7 @@ public class UpdateEmployeeHandlerTests
             _handler.Handle(command, CancellationToken.None)
         );
 
-        Assert.Contains("e-mail", exception.Message);
+        Assert.Contains("email", exception.Message);
     }
 
     [Fact]

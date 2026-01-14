@@ -12,10 +12,10 @@ public class Email : IEquatable<Email>
     public Email(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new DomainException("O e-mail não pode ser vazio.");
+            throw new DomainException("Email cannot be empty.");
 
         if (!IsValidEmail(value))
-            throw new DomainException("O e-mail fornecido não é válido.");
+            throw new DomainException("The provided email is not valid.");
 
         Value = value.ToLowerInvariant();
     }

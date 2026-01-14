@@ -97,7 +97,7 @@ public class CreateEmployeeHandlerTests
             _handler.Handle(command, CancellationToken.None)
         );
 
-        Assert.Contains("e-mail", exception.Message);
+        Assert.Contains("email", exception.Message);
         _repositoryMock.Verify(x => x.AddAsync(It.IsAny<Employee>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

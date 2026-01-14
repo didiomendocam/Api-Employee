@@ -113,7 +113,7 @@ public class Employee : Entity
     public void ReplacePhones(IEnumerable<Phone> phones)
     {
         if (phones == null)
-            throw new DomainException("A lista de telefones não pode ser nula.");
+            throw new DomainException("Phone list cannot be null.");
 
         EmployeeRules.ValidatePhones(phones);
         Phones.Clear();
@@ -127,13 +127,13 @@ public class Employee : Entity
     public void AddPhone(Phone phone)
     {
         if (phone == null)
-            throw new DomainException("O telefone não pode ser nulo.");
+            throw new DomainException("Phone cannot be null.");
 
         if (Phones.Count >= 2)
-            throw new DomainException("Um funcionário pode ter no máximo 2 telefones.");
+            throw new DomainException("An employee can have at most 2 phones.");
 
         if (phone.EmployeeId != Id)
-            throw new DomainException("O telefone deve pertencer a este funcionário.");
+            throw new DomainException("The phone must belong to this employee.");
 
         PhoneRules.ValidateNumber(phone.Number);
         Phones.Add(phone);
@@ -147,7 +147,7 @@ public class Employee : Entity
     {
         var phone = Phones.FirstOrDefault(p => p.Id == phoneId);
         if (phone == null)
-            throw new DomainException("Telefone não encontrado.");
+            throw new DomainException("Phone not found.");
 
         Phones.Remove(phone);
         MarkAsUpdated();

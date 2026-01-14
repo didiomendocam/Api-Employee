@@ -15,66 +15,66 @@ public static class EmployeeRules
     private const int MaxLastNameLength = 50;
     private const int MinAge = 18;
     private const int MaxPhones = 2;
-    private const int MinPasswordHashLength = 32; // Hash mínimo (ex: MD5 tem 32 chars)
+    private const int MinPasswordHashLength = 32; // Minimum hash length (e.g., MD5 has 32 chars)
 
     public static void ValidateFirstName(string firstName)
     {
         if (string.IsNullOrWhiteSpace(firstName))
-            throw new DomainException("O primeiro nome é obrigatório.");
+            throw new DomainException("First name is required.");
 
         if (firstName.Length < MinFirstNameLength)
-            throw new DomainException($"O primeiro nome deve ter no mínimo {MinFirstNameLength} caracteres.");
+            throw new DomainException($"First name must have at least {MinFirstNameLength} characters.");
 
         if (firstName.Length > MaxFirstNameLength)
-            throw new DomainException($"O primeiro nome deve ter no máximo {MaxFirstNameLength} caracteres.");
+            throw new DomainException($"First name must have at most {MaxFirstNameLength} characters.");
     }
 
     public static void ValidateLastName(string lastName)
     {
         if (string.IsNullOrWhiteSpace(lastName))
-            throw new DomainException("O sobrenome é obrigatório.");
+            throw new DomainException("Last name is required.");
 
         if (lastName.Length < MinLastNameLength)
-            throw new DomainException($"O sobrenome deve ter no mínimo {MinLastNameLength} caracteres.");
+            throw new DomainException($"Last name must have at least {MinLastNameLength} characters.");
 
         if (lastName.Length > MaxLastNameLength)
-            throw new DomainException($"O sobrenome deve ter no máximo {MaxLastNameLength} caracteres.");
+            throw new DomainException($"Last name must have at most {MaxLastNameLength} characters.");
     }
 
     public static void ValidateEmail(string email)
     {
         if (string.IsNullOrWhiteSpace(email))
-            throw new DomainException("O e-mail do funcionário é obrigatório.");
+            throw new DomainException("Employee email is required.");
 
         if (!IsValidEmail(email))
-            throw new DomainException("O e-mail fornecido não é válido.");
+            throw new DomainException("The provided email is not valid.");
     }
 
     public static void ValidateDocument(string document)
     {
         if (string.IsNullOrWhiteSpace(document))
-            throw new DomainException("O documento é obrigatório.");
+            throw new DomainException("Document is required.");
 
-        // Remove caracteres não numéricos para validação
+        // Remove non-numeric characters for validation
         var cleanDocument = new string(document.Where(char.IsDigit).ToArray());
 
-        // Validação básica: CPF tem 11 dígitos, CNPJ tem 14
+        // Basic validation: CPF has 11 digits, CNPJ has 14
         if (cleanDocument.Length != 11 && cleanDocument.Length != 14)
-            throw new DomainException("O documento deve ter 11 dígitos (CPF) ou 14 dígitos (CNPJ).");
+            throw new DomainException("Document must have 11 digits (CPF) or 14 digits (CNPJ).");
     }
 
     public static void ValidateBirthDate(DateTime birthDate)
     {
         if (birthDate > DateTime.UtcNow)
-            throw new DomainException("A data de nascimento não pode ser no futuro.");
+            throw new DomainException("Birth date cannot be in the future.");
 
         var age = CalculateAge(birthDate);
         if (age < MinAge)
-            throw new DomainException($"O funcionário deve ter no mínimo {MinAge} anos de idade.");
+            throw new DomainException($"Employee must be at least {MinAge} years old.");
 
         var maxDate = new DateTime(1900, 1, 1);
         if (birthDate < maxDate)
-            throw new DomainException("A data de nascimento não pode ser anterior a 1900.");
+            throw new DomainException("Birth date cannot be before 1900.");
     }
 
     /// <summary>
@@ -87,22 +87,22 @@ public static class EmployeeRules
             age--;
 
         if (age < MinAge)
-            throw new DomainException($"O funcionário deve ter no mínimo {MinAge} anos de idade.");
+            throw new DomainException($"Employee must be at least {MinAge} years old.");
     }
 
     public static void ValidateRole(Role role)
     {
         if (!Enum.IsDefined(typeof(Role), role))
-            throw new DomainException("O papel/função fornecido não é válido.");
+            throw new DomainException("The provided role is not valid.");
     }
 
     public static void ValidatePasswordHash(string passwordHash)
     {
         if (string.IsNullOrWhiteSpace(passwordHash))
-            throw new DomainException("O hash da senha é obrigatório.");
+            throw new DomainException("Password hash is required.");
 
         if (passwordHash.Length < MinPasswordHashLength)
-            throw new DomainException($"O hash da senha deve ter no mínimo {MinPasswordHashLength} caracteres.");
+            throw new DomainException($"Password hash must have at least {MinPasswordHashLength} characters.");
     }
 
     public static void ValidatePhones(IEnumerable<Phone> phones)
@@ -113,7 +113,7 @@ public static class EmployeeRules
         var phoneList = phones.ToList();
 
         if (phoneList.Count > MaxPhones)
-            throw new DomainException($"Um funcionário pode ter no máximo {MaxPhones} telefones.");
+            throw new DomainException($"An employee can have at most {MaxPhones} phones.");
 
         foreach (var phone in phoneList)
         {
@@ -123,9 +123,9 @@ public static class EmployeeRules
 
     public static void ValidateRoleHierarchy(Role currentUserRole, Role newEmployeeRole)
     {
-        // Um usuário só pode criar funcionários com papel igual ou inferior ao seu
+        // A user can only create employees with a role equal to or lower than their own
         if (newEmployeeRole > currentUserRole)
-            throw new DomainException($"Você não tem permissão para criar um funcionário com o papel {newEmployeeRole}.");
+            throw new DomainException($"You do not have permission to create an employee with the role {newEmployeeRole}.");
     }
 
     private static bool IsValidEmail(string email)
@@ -146,7 +146,7 @@ public static class EmployeeRules
         var today = DateTime.UtcNow;
         var age = today.Year - birthDate.Year;
 
-        // Ajusta se o aniversário ainda não ocorreu este ano
+        // Adjust if birthday has not occurred this year yet
         if (birthDate.Date > today.AddYears(-age))
             age--;
 

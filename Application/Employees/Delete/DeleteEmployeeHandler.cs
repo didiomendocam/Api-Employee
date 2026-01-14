@@ -28,7 +28,7 @@ public class DeleteEmployeeHandler : IRequestHandler<DeleteEmployeeCommand, bool
             if (employee is null)
             {
                 _metrics.RecordEmployeeOperation("delete", "failed_not_found", 0);
-                throw new Domain.Exceptions.DomainException("Funcionário não encontrado.");
+                throw new Domain.Exceptions.DomainException("Employee not found.");
             }
 
             await _repository.DeleteAsync(request.Id, cancellationToken);

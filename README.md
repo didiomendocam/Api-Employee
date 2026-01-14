@@ -1,10 +1,10 @@
-# Api-Employee
+# Employee Management API
 
-Employee Management API desenvolvida com .NET 8, seguindo os princípios de **Clean Architecture** e **Arquitetura Hexagonal**.
+Employee Management API developed with .NET 8, following **Clean Architecture** and **Hexagonal Architecture** principles.
 
-## 🏗️ Arquitetura
+## 🏗️ Architecture
 
-O projeto segue **Clean Architecture** e **Arquitetura Hexagonal**, organizado em camadas:
+The project follows **Clean Architecture** and **Hexagonal Architecture**, organized in layers:
 
 ```
 Api-Employee
@@ -12,21 +12,22 @@ Api-Employee
 ├── Api              # Controllers, Authentication, Swagger, IoC
 ├── Application      # CQRS, Commands, Queries, Handlers
 ├── Domain           # Entities, Business Rules, Interfaces
-├── Infrastructure   # EF Core, Repositories, Auth, JWT
-└── Tests            # Domain and handler tests (a implementar)
+├── Infrastructure   # EF Core, Repositories, Auth, JWT, Observability
+└── Tests            # Unit and integration tests
 ```
 
-### Padrões Aplicados
+### Applied Patterns
 
 - ✅ Clean Architecture
-- ✅ Arquitetura Hexagonal
-- ✅ CQRS com MediatR
+- ✅ Hexagonal Architecture
+- ✅ CQRS with MediatR
 - ✅ Repository Pattern
 - ✅ JWT Authentication
 - ✅ Domain-Driven Design (DDD - light approach)
 - ✅ FluentValidation
+- ✅ Observability (Logging, Metrics, Tracing)
 
-## 🚀 Tecnologias
+## 🚀 Technologies
 
 - .NET 8
 - ASP.NET Core Web API
@@ -38,47 +39,52 @@ Api-Employee
 - JWT (Microsoft Identity)
 - Docker & Docker Compose
 - Swagger / OpenAPI
+- Serilog (Structured Logging)
+- Prometheus (Metrics)
+- OpenTelemetry (Distributed Tracing)
+- Sentry (Error Tracking)
+- Polly (Resilience)
 
-## 📋 Pré-requisitos
+## 📋 Prerequisites
 
-### Para desenvolvimento local:
+### For local development:
 - .NET 8 SDK
-- SQL Server ou LocalDB
+- SQL Server or LocalDB
 
-### Para Docker:
+### For Docker:
 - Docker Desktop
 - Docker Compose
 
-## 🐳 Executando com Docker (Recomendado)
+## 🐳 Running with Docker (Recommended)
 
-### Iniciar a aplicação
+### Start the application
 
 ```bash
 docker compose up --build
 ```
 
-A API estará disponível em:
+The API will be available at:
 - **API**: `http://localhost:8080`
-- **Swagger**: `http://localhost:8080` (root)
+- **Swagger**: `http://localhost:8080/swagger`
 - **SQL Server**: `localhost:1433`
 
-### Parar a aplicação
+### Stop the application
 
 ```bash
 docker compose down
 ```
 
-### Parar e remover volumes (limpar banco de dados)
+### Stop and remove volumes (clean database)
 
 ```bash
 docker compose down -v
 ```
 
-## ▶️ Executando Localmente (sem Docker)
+## ▶️ Running Locally (without Docker)
 
-### 1. Configurar banco de dados
+### 1. Configure database
 
-Atualize a connection string em `Api/appsettings.json`:
+Update the connection string in `Api/appsettings.json`:
 
 ```json
 {
@@ -88,32 +94,32 @@ Atualize a connection string em `Api/appsettings.json`:
 }
 ```
 
-### 2. Aplicar migrations
+### 2. Apply migrations
 
 ```bash
 dotnet ef database update --project Infrastructure/Infrastructure.csproj --startup-project Api/Api.csproj
 ```
 
-### 3. Executar a aplicação
+### 3. Run the application
 
 ```bash
 cd Api
 dotnet run
 ```
 
-A API estará disponível em:
-- **API**: `https://localhost:5001` ou `http://localhost:5000`
-- **Swagger**: `https://localhost:5001/swagger` ou `http://localhost:5000/swagger`
+The API will be available at:
+- **API**: `https://localhost:5001` or `http://localhost:5000`
+- **Swagger**: `https://localhost:5001/swagger` or `http://localhost:5000/swagger`
 
-## 🔐 Autenticação
+## 🔐 Authentication
 
-### Usuário Admin (Seed Data)
+### Admin User (Seed Data)
 
-Quando a aplicação inicia, um usuário admin é criado automaticamente:
+When the application starts, an admin user is automatically created:
 
 ```
 Email: admin@employee.com
-Senha: admin@123
+Password: admin@123
 Role: Director
 ```
 
@@ -129,7 +135,7 @@ Content-Type: application/json
 }
 ```
 
-**Resposta:**
+**Response:**
 ```json
 {
   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
@@ -137,72 +143,99 @@ Content-Type: application/json
 }
 ```
 
-### Usar o Token
+### Using the Token
 
-Adicione o token no header das requisições:
+Add the token in the request header:
 
 ```http
-Authorization: Bearer {seu_token}
+Authorization: Bearer {your_token}
 ```
 
-## 📚 Endpoints da API
+## 📚 API Endpoints
 
-### Autenticação
-- `POST /api/auth/login` - Login e obtenção de token JWT
+### Authentication
+- `POST /api/auth/login` - Login and get JWT token
 
-### Funcionários (Requer Autenticação)
-- `POST /api/employees` - Criar funcionário
-- `GET /api/employees` - Listar todos os funcionários
-- `GET /api/employees/{id}` - Buscar funcionário por ID
-- `PUT /api/employees/{id}` - Atualizar funcionário
-- `DELETE /api/employees/{id}` - Deletar funcionário
+### Employees (Requires Authentication)
+- `POST /api/employees` - Create employee
+- `GET /api/employees` - List all employees
+- `GET /api/employees/{id}` - Get employee by ID
+- `PUT /api/employees/{id}` - Update employee
+- `DELETE /api/employees/{id}` - Delete employee
 
-## 🧪 Testes
+### Health & Observability
+- `GET /health` - Complete health check
+- `GET /health/live` - Liveness probe (Kubernetes)
+- `GET /health/ready` - Readiness probe (Kubernetes)
+- `GET /metrics` - Prometheus metrics
 
-Os testes serão implementados na camada `Tests`.
+## 🧪 Tests
 
-## 📝 Estrutura do Projeto
+Run tests with:
+
+```bash
+dotnet test
+```
+
+Generate coverage report:
+
+```bash
+# Windows
+.\Tests\generate-coverage-report.ps1
+
+# Linux/Mac
+./Tests/generate-coverage-report.sh
+```
+
+## 📝 Project Structure
 
 ```
 Api-Employee/
-├── Api/                    # Camada de apresentação
-│   ├── Controllers/        # Controllers REST
-│   ├── Middlewares/        # Exception handling
-│   ├── Dockerfile          # Dockerfile para containerização
-│   └── Program.cs          # Configuração da aplicação
+├── Api/                    # Presentation layer
+│   ├── Controllers/        # REST Controllers
+│   ├── Middlewares/        # Exception handling, Request logging
+│   ├── Dockerfile          # Dockerfile for containerization
+│   └── Program.cs          # Application configuration
 │
-├── Application/            # Camada de aplicação
-│   ├── Employees/          # Features de funcionários
-│   │   ├── Create/         # Command e Handler
-│   │   ├── Update/         # Command e Handler
-│   │   ├── Delete/         # Command e Handler
-│   │   ├── GetAll/         # Query e Handler
-│   │   └── GetById/        # Query e Handler
-│   ├── Auth/               # Features de autenticação
-│   └── IoC/                # Dependency Injection
+├── Application/            # Application layer
+│   ├── Employees/          # Employee features
+│   │   ├── Create/         # Command and Handler
+│   │   ├── Update/         # Command and Handler
+│   │   ├── Delete/         # Command and Handler
+│   │   ├── GetAll/         # Query and Handler
+│   │   ├── GetById/        # Query and Handler
+│   │   └── Responses/       # Response DTOs
+│   ├── Auth/               # Authentication features
+│   └── IoC/                 # Dependency Injection
 │
-├── Domain/                 # Camada de domínio
-│   ├── Entities/           # Entidades de domínio
-│   ├── Interfaces/         # Contratos (portas)
-│   ├── Rules/              # Regras de negócio
-│   ├── Enums/              # Enumerações
-│   └── Exceptions/         # Exceções de domínio
+├── Domain/                 # Domain layer
+│   ├── Entities/           # Domain entities
+│   ├── Interfaces/         # Contracts (ports)
+│   ├── Rules/              # Business rules
+│   ├── Enums/              # Enumerations
+│   ├── ValueObjects/       # Value objects
+│   └── Exceptions/         # Domain exceptions
 │
-├── Infrastructure/         # Camada de infraestrutura
+├── Infrastructure/         # Infrastructure layer
 │   ├── Persistence/        # EF Core, DbContext, Migrations
-│   ├── Repositories/       # Implementações de repositórios
+│   ├── Repositories/       # Repository implementations
 │   ├── Security/           # JWT, BCrypt
 │   ├── Auth/               # CurrentUser
-│   └── IoC/                # Dependency Injection
+│   ├── Resilience/         # Polly policies
+│   ├── Observability/      # Metrics, Health Checks
+│   └── IoC/                 # Dependency Injection
 │
-└── Tests/                  # Testes (a implementar)
+└── Tests/                  # Tests
+    ├── Domain/             # Domain tests
+    ├── Application/        # Application tests
+    └── Infrastructure/     # Infrastructure tests
 ```
 
-## 🔧 Configuração
+## 🔧 Configuration
 
 ### Connection String (Docker)
 
-No `docker-compose.yml`, a connection string está configurada para o container SQL Server:
+In `docker-compose.yml`, the connection string is configured for the SQL Server container:
 
 ```
 Server=sqlserver;Database=EmployeeDb;User Id=sa;Password=StrongPassword!123;TrustServerCertificate=True
@@ -210,14 +243,14 @@ Server=sqlserver;Database=EmployeeDb;User Id=sa;Password=StrongPassword!123;Trus
 
 ### JWT Configuration
 
-Configure as chaves JWT em `Api/appsettings.json`:
+Configure JWT keys in `Api/appsettings.json`:
 
 ```json
 {
   "Jwt": {
     "Issuer": "Api-Employee",
     "Audience": "Api-Employee",
-    "Key": "SUA_CHAVE_SECRETA_AQUI",
+    "Key": "YOUR_SECRET_KEY_HERE",
     "ExpirationMinutes": 60
   }
 }
@@ -225,33 +258,95 @@ Configure as chaves JWT em `Api/appsettings.json`:
 
 ## 📦 Migrations
 
-### Criar nova migration
+### Create new migration
 
 ```bash
-dotnet ef migrations add NomeDaMigration --project Infrastructure/Infrastructure.csproj --startup-project Api/Api.csproj
+dotnet ef migrations add MigrationName --project Infrastructure/Infrastructure.csproj --startup-project Api/Api.csproj
 ```
 
-### Aplicar migrations
+### Apply migrations
 
 ```bash
 dotnet ef database update --project Infrastructure/Infrastructure.csproj --startup-project Api/Api.csproj
 ```
 
-### Reverter migration
+### Revert migration
 
 ```bash
 dotnet ef migrations remove --project Infrastructure/Infrastructure.csproj --startup-project Api/Api.csproj
 ```
 
-## 🎯 Próximos Passos
+## 📊 Observability
 
-- [ ] Implementar testes unitários
-- [ ] Implementar testes de integração
-- [ ] Adicionar logging estruturado
-- [ ] Implementar cache
-- [ ] Adicionar rate limiting
-- [ ] Criar frontend React
+### Logging
+- Structured logging with Serilog
+- JSON format logs
+- File and console outputs
+- Correlation IDs
 
-## 📄 Licença
+### Metrics
+- Prometheus metrics at `/metrics`
+- HTTP request metrics
+- Business metrics (employee operations, authentication)
+- Database query metrics
+- Error metrics
 
-Este projeto é um exemplo de arquitetura limpa e hexagonal.
+### Tracing
+- OpenTelemetry integration
+- Jaeger exporter
+- Distributed tracing support
+
+### Health Checks
+- Database connectivity
+- Memory usage
+- Disk space
+- Application version
+
+## 🚀 Deployment
+
+### Docker
+```bash
+docker compose up --build
+```
+
+### Kubernetes
+```bash
+kubectl apply -f k8s/
+```
+
+See `k8s/README.md` for detailed Kubernetes deployment instructions.
+
+## 📚 Documentation
+
+### Getting Started
+- **[Getting Started Guide](GETTING-STARTED.md)** - Step-by-step setup and execution instructions
+
+### Project Documentation
+Each project has its own README:
+- [Domain README](Domain/README.md)
+- [Application README](Application/README.md)
+- [Infrastructure README](Infrastructure/README.md)
+- [Api README](Api/README.md)
+- [Tests README](Tests/README.md)
+
+### Additional Documentation
+- [CI/CD Setup](CI-CD-SETUP.md)
+- [Observability Implementation](OBSERVABILITY-IMPLEMENTATION.md)
+- [Metrics and Observability Roadmap](METRICS-AND-OBSERVABILITY-ROADMAP.md)
+
+## 🎯 Next Steps
+
+- [x] Implement unit tests
+- [x] Implement integration tests
+- [x] Add structured logging
+- [x] Implement observability (metrics, tracing)
+- [x] Add health checks
+- [x] Implement resilience patterns
+- [x] Add CI/CD pipeline
+- [ ] Create React frontend
+- [ ] Add rate limiting
+- [ ] Implement caching
+
+## 📄 License
+
+This project is an example of clean and hexagonal architecture.

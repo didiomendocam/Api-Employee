@@ -19,7 +19,7 @@ public class Phone : Entity
     public static Phone Create(string number, Guid employeeId)
     {
         if (employeeId == Guid.Empty)
-            throw new DomainException("O ID do funcionário é obrigatório.");
+            throw new DomainException("Employee ID is required.");
 
         PhoneRules.ValidateNumber(number);
 

@@ -82,7 +82,7 @@ public class EmployeeEntityTests
 
         // Act & Assert
         var exception = Assert.Throws<DomainException>(() => employee.AddPhone(phone3));
-        Assert.Contains("máximo 2 telefones", exception.Message);
+        Assert.Contains("at most 2 phones", exception.Message);
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public class EmployeeEntityTests
 
         // Act & Assert
         var exception = Assert.Throws<DomainException>(() => employee.RemovePhone(nonExistentId));
-        Assert.Contains("Telefone não encontrado", exception.Message);
+        Assert.Contains("Phone not found", exception.Message);
     }
 
     [Fact]

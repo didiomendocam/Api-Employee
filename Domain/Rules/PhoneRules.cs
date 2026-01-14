@@ -13,15 +13,15 @@ public static class PhoneRules
     public static void ValidateNumber(string number)
     {
         if (string.IsNullOrWhiteSpace(number))
-            throw new DomainException("O número de telefone é obrigatório.");
+            throw new DomainException("Phone number is required.");
 
-        // Remove caracteres não numéricos para validação
+        // Remove non-numeric characters for validation
         var cleanNumber = new string(number.Where(char.IsDigit).ToArray());
 
         if (cleanNumber.Length < MinNumberLength)
-            throw new DomainException($"O número de telefone deve ter no mínimo {MinNumberLength} dígitos.");
+            throw new DomainException($"Phone number must have at least {MinNumberLength} digits.");
 
         if (number.Length > MaxNumberLength)
-            throw new DomainException($"O número de telefone deve ter no máximo {MaxNumberLength} caracteres.");
+            throw new DomainException($"Phone number must have at most {MaxNumberLength} characters.");
     }
 }
