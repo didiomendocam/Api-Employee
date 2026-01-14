@@ -1,6 +1,7 @@
 using Api.Middlewares;
 using Application.IoC;
 using Infrastructure.IoC;
+using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -120,5 +121,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Initialize database with migrations and seed data
+await DbInitializer.SeedAsync(app.Services);
 
 app.Run();
