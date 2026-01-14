@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: api-employee
+  labels:
+    name: api-employee
+    environment: production
