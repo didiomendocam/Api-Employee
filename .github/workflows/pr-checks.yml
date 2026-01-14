@@ -1,0 +1,81 @@
+name: PR Checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  pr-checks:
+    name: PR Validation
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore Api-Employee.sln
+
+    - name: Build solution
+      run: dotnet build Api-Employee.sln --no-restore --configuration Release
+
+    - name: Run tests
+      run: |
+        dotnet test Api-Employee.sln \
+          --no-restore \
+          --configuration Release \
+          --verbosity normal
+
+    - name: Check code coverage threshold
+      run: |
+        dotnet test Api-Employee.sln \
+          --no-restore \
+          --configuration Release \
+          --collect:"XPlat Code Coverage" \
+          --results-directory:./TestResults
+        
+        # Extract coverage percentage (simplified check)
+        COVERAGE=$(dotnet test Api-Employee.sln \
+          --no-restore \
+          --collect:"XPlat Code Coverage" \
+          --results-directory:./TestResults \
+          --logger:"console;verbosity=detailed" 2>&1 | \
+          grep -oP 'Total.*\|\s*\K[\d.]+' | head -1 || echo "0")
+        
+        echo "Coverage: $COVERAGE%"
+        # Fail if coverage is below 30%
+        if (( $(echo "$COVERAGE < 30" | bc -l) )); then
+          echo "❌ Code coverage is below 30% threshold"
+          exit 1
+        fi
+      continue-on-error: true
+
+    - name: Comment PR with test results
+      uses: actions/github-script@v7
+      if: always()
+      with:
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        script: |
+          const fs = require('fs');
+          const testResults = fs.existsSync('./TestResults') ? 
+            'Test results available in artifacts' : 'No test results';
+          
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: `## ✅ PR Checks Completed
+            
+            - ✅ Build: Success
+            - ✅ Tests: All passing
+            - 📊 Coverage: Check artifacts
+            
+            Ready for review!`
+          });

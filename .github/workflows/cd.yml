@@ -1,0 +1,144 @@
+name: CD - Deploy to Kubernetes
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+
+env:
+  KUBERNETES_NAMESPACE: api-employee
+  IMAGE_NAME: ${{ secrets.DOCKER_USERNAME }}/api-employee
+
+jobs:
+  deploy:
+    name: Deploy to Kubernetes
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'production' }}
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up kubectl
+      uses: azure/setup-kubectl@v3
+      with:
+        version: 'latest'
+
+    - name: Set up Helm
+      uses: azure/setup-helm@v3
+      with:
+        version: 'latest'
+
+    - name: Configure kubectl
+      run: |
+        echo "${{ secrets.KUBECONFIG }}" | base64 -d > kubeconfig
+        export KUBECONFIG=./kubeconfig
+        kubectl version --client
+
+    - name: Create namespace if not exists
+      run: |
+        export KUBECONFIG=./kubeconfig
+        kubectl create namespace ${{ env.KUBERNETES_NAMESPACE }} --dry-run=client -o yaml | kubectl apply -f -
+
+    - name: Create/Update secrets
+      run: |
+        export KUBECONFIG=./kubeconfig
+        kubectl create secret generic api-employee-secrets \
+          --from-literal=JWT_KEY="${{ secrets.JWT_KEY }}" \
+          --from-literal=DB_PASSWORD="${{ secrets.DB_PASSWORD }}" \
+          --from-literal=DB_USER="${{ secrets.DB_USER }}" \
+          --namespace=${{ env.KUBERNETES_NAMESPACE }} \
+          --dry-run=client -o yaml | kubectl apply -f -
+
+    - name: Create/Update ConfigMap
+      run: |
+        export KUBECONFIG=./kubeconfig
+        kubectl apply -f k8s/configmap.yaml
+
+    - name: Deploy SQL Server
+      run: |
+        export KUBECONFIG=./kubeconfig
+        kubectl apply -f k8s/sqlserver-deployment.yaml
+        kubectl wait --for=condition=ready pod -l app=sqlserver \
+          --namespace=${{ env.KUBERNETES_NAMESPACE }} \
+          --timeout=300s || true
+
+    - name: Update API deployment image
+      run: |
+        export KUBECONFIG=./kubeconfig
+        # Get the image tag (branch name or latest)
+        IMAGE_TAG=${{ github.ref == 'refs/heads/main' && 'latest' || github.ref_name }}
+        FULL_IMAGE="${{ env.IMAGE_NAME }}:${IMAGE_TAG}"
+        
+        # Update deployment with new image
+        kubectl set image deployment/api-employee \
+          api=${FULL_IMAGE} \
+          --namespace=${{ env.KUBERNETES_NAMESPACE }}
+
+    - name: Apply Kubernetes manifests
+      run: |
+        export KUBECONFIG=./kubeconfig
+        kubectl apply -f k8s/api-deployment.yaml
+        kubectl apply -f k8s/hpa.yaml
+        kubectl apply -f k8s/ingress.yaml
+
+    - name: Wait for rollout
+      run: |
+        export KUBECONFIG=./kubeconfig
+        kubectl rollout status deployment/api-employee \
+          --namespace=${{ env.KUBERNETES_NAMESPACE }} \
+          --timeout=300s
+
+    - name: Verify deployment
+      run: |
+        export KUBECONFIG=./kubeconfig
+        echo "=== Deployment Status ==="
+        kubectl get deployments -n ${{ env.KUBERNETES_NAMESPACE }}
+        echo ""
+        echo "=== Pods Status ==="
+        kubectl get pods -n ${{ env.KUBERNETES_NAMESPACE }}
+        echo ""
+        echo "=== Services ==="
+        kubectl get svc -n ${{ env.KUBERNETES_NAMESPACE }}
+        echo ""
+        echo "=== HPA Status ==="
+        kubectl get hpa -n ${{ env.KUBERNETES_NAMESPACE }}
+
+    - name: Health check
+      run: |
+        export KUBECONFIG=./kubeconfig
+        # Port forward to test health endpoint
+        kubectl port-forward -n ${{ env.KUBERNETES_NAMESPACE }} \
+          svc/api-employee-service 8080:80 &
+        sleep 5
+        curl -f http://localhost:8080/health || exit 1
+        pkill -f "kubectl port-forward"
+
+  notify:
+    name: Notify Deployment
+    runs-on: ubuntu-latest
+    needs: deploy
+    if: always()
+    
+    steps:
+    - name: Send notification
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        text: |
+          Deployment to ${{ github.event.inputs.environment || 'production' }} ${{ job.status }}
+          Commit: ${{ github.sha }}
+          Author: ${{ github.actor }}
+        webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      continue-on-error: true

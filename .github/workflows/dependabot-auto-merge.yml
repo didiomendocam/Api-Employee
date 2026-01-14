@@ -1,0 +1,35 @@
+name: Dependabot Auto-merge
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  auto-merge:
+    name: Auto-merge Dependabot PRs
+    runs-on: ubuntu-latest
+    if: github.actor == 'dependabot[bot]'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Restore and build
+      run: |
+        dotnet restore Api-Employee.sln
+        dotnet build Api-Employee.sln --no-restore
+
+    - name: Run tests
+      run: dotnet test Api-Employee.sln --no-build --verbosity minimal
+
+    - name: Enable auto-merge
+      if: success()
+      uses: fastify/github-action-merge-dependabot@v3
+      with:
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        target: 'squash'
