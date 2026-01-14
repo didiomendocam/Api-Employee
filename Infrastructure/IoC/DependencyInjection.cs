@@ -51,6 +51,21 @@ public static class DependencyInjection
                 name: "database_connectivity",
                 failureStatus: HealthStatus.Degraded,
                 tags: new[] { "db", "connectivity" }
+            )
+            .AddCheck<Observability.HealthChecks.MemoryHealthCheck>(
+                name: "memory",
+                failureStatus: HealthStatus.Degraded,
+                tags: new[] { "system", "memory" }
+            )
+            .AddCheck<Observability.HealthChecks.DiskHealthCheck>(
+                name: "disk",
+                failureStatus: HealthStatus.Degraded,
+                tags: new[] { "system", "disk" }
+            )
+            .AddCheck<Observability.HealthChecks.VersionHealthCheck>(
+                name: "version",
+                failureStatus: HealthStatus.Healthy,
+                tags: new[] { "info" }
             );
 
         // Repositories
@@ -67,6 +82,9 @@ public static class DependencyInjection
         // HTTP Client with resilience policies
         services.AddHttpClient("ResilientHttpClient")
             .AddPolicyHandler(ResiliencePolicies.GetHttpResiliencePolicy());
+
+        // Metrics Service
+        services.AddSingleton<Domain.Interfaces.IMetricsService>(_ => Observability.Metrics.ApplicationMetrics.Instance);
 
         return services;
     }

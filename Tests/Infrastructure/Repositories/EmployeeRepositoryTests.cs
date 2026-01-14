@@ -1,8 +1,10 @@
 using Domain.Entities;
 using Domain.Enums;
+using Domain.Interfaces;
 using Infrastructure.Persistence;
 using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Moq;
 
 namespace Tests.Infrastructure.Repositories;
 
@@ -21,7 +23,8 @@ public class EmployeeRepositoryTests : IDisposable
             .Options;
 
         _context = new AppDbContext(options);
-        _repository = new EmployeeRepository(_context);
+        var metricsMock = new Mock<IMetricsService>();
+        _repository = new EmployeeRepository(_context, metricsMock.Object);
     }
 
     [Fact]

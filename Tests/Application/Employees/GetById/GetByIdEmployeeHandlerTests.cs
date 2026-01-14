@@ -13,12 +13,14 @@ namespace Tests.Application.Employees.GetById;
 public class GetByIdEmployeeHandlerTests
 {
     private readonly Mock<IEmployeeRepository> _repositoryMock;
+    private readonly Mock<IMetricsService> _metricsMock;
     private readonly GetByIdEmployeeHandler _handler;
 
     public GetByIdEmployeeHandlerTests()
     {
         _repositoryMock = new Mock<IEmployeeRepository>();
-        _handler = new GetByIdEmployeeHandler(_repositoryMock.Object);
+        _metricsMock = new Mock<IMetricsService>();
+        _handler = new GetByIdEmployeeHandler(_repositoryMock.Object, _metricsMock.Object);
     }
 
     [Fact]

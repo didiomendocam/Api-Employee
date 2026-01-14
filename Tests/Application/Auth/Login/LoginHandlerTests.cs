@@ -14,6 +14,7 @@ public class LoginHandlerTests
     private readonly Mock<IEmployeeRepository> _repositoryMock;
     private readonly Mock<IPasswordHasher> _passwordHasherMock;
     private readonly Mock<ITokenService> _tokenServiceMock;
+    private readonly Mock<IMetricsService> _metricsMock;
     private readonly LoginHandler _handler;
 
     public LoginHandlerTests()
@@ -21,11 +22,13 @@ public class LoginHandlerTests
         _repositoryMock = new Mock<IEmployeeRepository>();
         _passwordHasherMock = new Mock<IPasswordHasher>();
         _tokenServiceMock = new Mock<ITokenService>();
+        _metricsMock = new Mock<IMetricsService>();
 
         _handler = new LoginHandler(
             _repositoryMock.Object,
             _passwordHasherMock.Object,
-            _tokenServiceMock.Object
+            _tokenServiceMock.Object,
+            _metricsMock.Object
         );
     }
 

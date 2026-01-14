@@ -13,12 +13,14 @@ namespace Tests.Application.Employees.Delete;
 public class DeleteEmployeeHandlerTests
 {
     private readonly Mock<IEmployeeRepository> _repositoryMock;
+    private readonly Mock<IMetricsService> _metricsMock;
     private readonly DeleteEmployeeHandler _handler;
 
     public DeleteEmployeeHandlerTests()
     {
         _repositoryMock = new Mock<IEmployeeRepository>();
-        _handler = new DeleteEmployeeHandler(_repositoryMock.Object);
+        _metricsMock = new Mock<IMetricsService>();
+        _handler = new DeleteEmployeeHandler(_repositoryMock.Object, _metricsMock.Object);
     }
 
     [Fact]

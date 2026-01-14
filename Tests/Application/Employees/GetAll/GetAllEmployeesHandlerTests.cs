@@ -13,12 +13,14 @@ namespace Tests.Application.Employees.GetAll;
 public class GetAllEmployeesHandlerTests
 {
     private readonly Mock<IEmployeeRepository> _repositoryMock;
+    private readonly Mock<IMetricsService> _metricsMock;
     private readonly GetAllEmployeesHandler _handler;
 
     public GetAllEmployeesHandlerTests()
     {
         _repositoryMock = new Mock<IEmployeeRepository>();
-        _handler = new GetAllEmployeesHandler(_repositoryMock.Object);
+        _metricsMock = new Mock<IMetricsService>();
+        _handler = new GetAllEmployeesHandler(_repositoryMock.Object, _metricsMock.Object);
     }
 
     [Fact]

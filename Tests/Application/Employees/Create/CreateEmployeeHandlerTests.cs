@@ -15,6 +15,7 @@ public class CreateEmployeeHandlerTests
     private readonly Mock<IEmployeeRepository> _repositoryMock;
     private readonly Mock<IPasswordHasher> _passwordHasherMock;
     private readonly Mock<ICurrentUser> _currentUserMock;
+    private readonly Mock<IMetricsService> _metricsMock;
     private readonly CreateEmployeeHandler _handler;
 
     public CreateEmployeeHandlerTests()
@@ -22,11 +23,13 @@ public class CreateEmployeeHandlerTests
         _repositoryMock = new Mock<IEmployeeRepository>();
         _passwordHasherMock = new Mock<IPasswordHasher>();
         _currentUserMock = new Mock<ICurrentUser>();
+        _metricsMock = new Mock<IMetricsService>();
 
         _handler = new CreateEmployeeHandler(
             _repositoryMock.Object,
             _passwordHasherMock.Object,
-            _currentUserMock.Object
+            _currentUserMock.Object,
+            _metricsMock.Object
         );
     }
 

@@ -1,5 +1,6 @@
 using Api.Middlewares;
 using Application.IoC;
+using Domain.Interfaces;
 using Infrastructure.IoC;
 using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -7,10 +8,55 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+using Prometheus;
+using Serilog;
+using Serilog.Events;
 using System.Text;
 using System.Text.Json;
 
+// Configure Serilog
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+    .MinimumLevel.Override("System", LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
+    .Enrich.FromLogContext()
+    .Enrich.WithEnvironmentName()
+    .Enrich.WithMachineName()
+    .Enrich.WithThreadId()
+    .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} {Properties:j}{NewLine}{Exception}")
+    .WriteTo.File(
+        path: "logs/api-.log",
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 7,
+        outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj} {Properties:j}{NewLine}{Exception}")
+    .CreateLogger();
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Use Serilog
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext()
+    .Enrich.WithEnvironmentName()
+    .Enrich.WithMachineName()
+    .Enrich.WithThreadId());
+
+// Sentry Configuration (optional)
+var sentryDsn = builder.Configuration["Sentry:Dsn"];
+if (!string.IsNullOrEmpty(sentryDsn))
+{
+    builder.WebHost.UseSentry(options =>
+    {
+        options.Dsn = sentryDsn;
+        options.Environment = builder.Configuration["Sentry:Environment"] ?? builder.Environment.EnvironmentName;
+        options.TracesSampleRate = double.Parse(builder.Configuration["Sentry:TracesSampleRate"] ?? "1.0");
+        options.ProfilesSampleRate = double.Parse(builder.Configuration["Sentry:ProfilesSampleRate"] ?? "1.0");
+    });
+}
 
 // Add services to the container
 builder.Services.AddControllers();
@@ -117,6 +163,13 @@ app.UseCors("ReactApp");
 
 app.UseRouting();
 
+// Request Logging Middleware (early in pipeline)
+app.UseMiddleware<RequestLoggingMiddleware>();
+
+// Prometheus Metrics
+app.UseHttpMetrics();
+app.UseMetricServer(); // Exposes /metrics endpoint
+
 // Health Checks endpoints
 app.UseHealthChecks("/health", new HealthCheckOptions
 {
@@ -176,6 +229,28 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Prometheus metrics endpoint
+app.MapMetrics("/metrics");
+
+// Periodic memory metrics update
+var timer = new System.Timers.Timer(TimeSpan.FromSeconds(30));
+timer.Elapsed += (sender, e) =>
+{
+    try
+    {
+        var metricsService = app.Services.GetRequiredService<IMetricsService>();
+        var process = System.Diagnostics.Process.GetCurrentProcess();
+        metricsService.RecordMemoryUsage("working_set", process.WorkingSet64);
+        metricsService.RecordMemoryUsage("private_memory", process.PrivateMemorySize64);
+        metricsService.RecordMemoryUsage("gc_heap", GC.GetTotalMemory(false));
+    }
+    catch
+    {
+        // Ignore errors in metrics collection
+    }
+};
+timer.Start();
 
 // Initialize database with migrations and seed data
 await DbInitializer.SeedAsync(app.Services);

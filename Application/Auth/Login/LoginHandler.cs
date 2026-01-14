@@ -11,15 +11,18 @@ public class LoginHandler : IRequestHandler<LoginCommand, LoginResponse?>
     private readonly IEmployeeRepository _repository;
     private readonly IPasswordHasher _passwordHasher;
     private readonly ITokenService _tokenService;
+    private readonly IMetricsService _metrics;
 
     public LoginHandler(
         IEmployeeRepository repository,
         IPasswordHasher passwordHasher,
-        ITokenService tokenService)
+        ITokenService tokenService,
+        IMetricsService metrics)
     {
         _repository = repository;
         _passwordHasher = passwordHasher;
         _tokenService = tokenService;
+        _metrics = metrics;
     }
 
     public async Task<LoginResponse?> Handle(

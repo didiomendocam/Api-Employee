@@ -1,4 +1,5 @@
 using Domain.Exceptions;
+using Domain.Interfaces;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
@@ -12,13 +13,16 @@ public class ExceptionMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly ILogger<ExceptionMiddleware> _logger;
+    private readonly IMetricsService _metrics;
 
     public ExceptionMiddleware(
         RequestDelegate next,
-        ILogger<ExceptionMiddleware> logger)
+        ILogger<ExceptionMiddleware> logger,
+        IMetricsService metrics)
     {
         _next = next;
         _logger = logger;
+        _metrics = metrics;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -29,7 +33,11 @@ public class ExceptionMiddleware
         }
         catch (DomainException ex)
         {
+            var endpoint = context.Request.Path.Value ?? "/";
+            _metrics.RecordError("domain_exception", endpoint);
+            
             _logger.LogWarning(
+                ex,
                 "Business rule violation: {Message}",
                 ex.Message
             );
@@ -38,7 +46,11 @@ public class ExceptionMiddleware
         }
         catch (ValidationException ex)
         {
+            var endpoint = context.Request.Path.Value ?? "/";
+            _metrics.RecordError("validation_exception", endpoint);
+            
             _logger.LogWarning(
+                ex,
                 "Validation error: {Errors}",
                 string.Join("; ", ex.Errors.Select(e => e.ErrorMessage))
             );
@@ -47,6 +59,9 @@ public class ExceptionMiddleware
         }
         catch (Exception ex)
         {
+            var endpoint = context.Request.Path.Value ?? "/";
+            _metrics.RecordError("unhandled_exception", endpoint);
+            
             _logger.LogError(
                 ex,
                 "Unhandled exception occurred"

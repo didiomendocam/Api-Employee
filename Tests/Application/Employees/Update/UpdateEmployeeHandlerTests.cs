@@ -14,16 +14,19 @@ public class UpdateEmployeeHandlerTests
 {
     private readonly Mock<IEmployeeRepository> _repositoryMock;
     private readonly Mock<ICurrentUser> _currentUserMock;
+    private readonly Mock<IMetricsService> _metricsMock;
     private readonly UpdateEmployeeHandler _handler;
 
     public UpdateEmployeeHandlerTests()
     {
         _repositoryMock = new Mock<IEmployeeRepository>();
         _currentUserMock = new Mock<ICurrentUser>();
+        _metricsMock = new Mock<IMetricsService>();
 
         _handler = new UpdateEmployeeHandler(
             _repositoryMock.Object,
-            _currentUserMock.Object
+            _currentUserMock.Object,
+            _metricsMock.Object
         );
     }
 
