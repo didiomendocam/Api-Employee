@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure", "Infrastru
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Application", "Application\Application.csproj", "{99D3076D-1303-4F46-BD6E-D27D6D6DDCA6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Api", "Api\Api.csproj", "{EF3F278A-1D0F-4B3A-81B2-7A8860640591}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -58,5 +60,17 @@ Global
 		{99D3076D-1303-4F46-BD6E-D27D6D6DDCA6}.Release|x64.Build.0 = Release|Any CPU
 		{99D3076D-1303-4F46-BD6E-D27D6D6DDCA6}.Release|x86.ActiveCfg = Release|Any CPU
 		{99D3076D-1303-4F46-BD6E-D27D6D6DDCA6}.Release|x86.Build.0 = Release|Any CPU
+		{EF3F278A-1D0F-4B3A-81B2-7A8860640591}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EF3F278A-1D0F-4B3A-81B2-7A8860640591}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EF3F278A-1D0F-4B3A-81B2-7A8860640591}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{EF3F278A-1D0F-4B3A-81B2-7A8860640591}.Debug|x64.Build.0 = Debug|Any CPU
+		{EF3F278A-1D0F-4B3A-81B2-7A8860640591}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{EF3F278A-1D0F-4B3A-81B2-7A8860640591}.Debug|x86.Build.0 = Debug|Any CPU
+		{EF3F278A-1D0F-4B3A-81B2-7A8860640591}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EF3F278A-1D0F-4B3A-81B2-7A8860640591}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EF3F278A-1D0F-4B3A-81B2-7A8860640591}.Release|x64.ActiveCfg = Release|Any CPU
+		{EF3F278A-1D0F-4B3A-81B2-7A8860640591}.Release|x64.Build.0 = Release|Any CPU
+		{EF3F278A-1D0F-4B3A-81B2-7A8860640591}.Release|x86.ActiveCfg = Release|Any CPU
+		{EF3F278A-1D0F-4B3A-81B2-7A8860640591}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
