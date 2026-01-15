@@ -318,18 +318,6 @@ if (( $(echo "$COVERAGE < 30" | bc -l) )); then
 
 ---
 
-## ✅ Checklist de Configuração
-
-- [ ] GitHub Actions habilitado
-- [ ] Secrets configurados
-- [ ] KUBECONFIG obtido e configurado
-- [ ] Docker Hub token criado
-- [ ] Teste de CI executado com sucesso
-- [ ] Teste de CD executado com sucesso (opcional)
-- [ ] Badges adicionados ao README
-
----
-
 ## 🎉 Pronto!
 
 Seu pipeline de CI/CD está configurado e pronto para uso!

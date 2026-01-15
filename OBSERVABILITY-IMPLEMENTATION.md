@@ -253,20 +253,6 @@ _logger.LogInformation(
 
 ---
 
-## 🚀 Próximos Passos (Opcional)
-
-### Fase 2: Dashboards
-- [ ] Grafana dashboards
-- [ ] Alertas configurados
-- [ ] Visualizações customizadas
-
-### Fase 3: Avançado
-- [ ] APM Tool completo
-- [ ] Business Metrics Dashboard
-- [ ] Security Metrics Dashboard
-
----
-
 ## 📚 Referências
 
 - [Serilog](https://serilog.net/)
